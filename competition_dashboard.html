@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاكي المنافسة — فرصة إشراق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #0f1525;
+  --bg3: #151d30;
+  --bg4: #1c2640;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --gold: #c9a84c;
+  --gold2: #f0cb6a;
+  --gold-dim: rgba(201,168,76,0.12);
+  --green: #2dd4a0;
+  --green-dim: rgba(45,212,160,0.1);
+  --red: #f05a5a;
+  --red-dim: rgba(240,90,90,0.1);
+  --blue: #5b9ef9;
+  --blue-dim: rgba(91,158,249,0.1);
+  --text: #e8eaf0;
+  --text2: #8a93a8;
+  --text3: #4e5870;
+  --mono: 'IBM Plex Mono', monospace;
+  --arabic: 'Tajawal', sans-serif;
+  --us-color: #2dd4a0;
+  --c1-color: #f05a5a;
+  --c2-color: #5b9ef9;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--arabic);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  direction: rtl;
+  overflow-x: hidden;
+}
+
+/* Grid noise texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.header-title { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.header-sub { font-size: 13px; color: var(--text2); margin-top: 4px; font-weight: 300; }
+.header-badge {
+  background: var(--gold-dim);
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--gold2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ── SCENARIO PRESETS ── */
+.presets {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.preset-btn {
+  padding: 6px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text2);
+  font-size: 12px;
+  font-family: var(--arabic);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+.preset-btn:hover { border-color: var(--gold); color: var(--gold2); background: var(--gold-dim); }
+.preset-btn.active { border-color: var(--gold); color: var(--gold2); background: var(--gold-dim); }
+.preset-label { font-size: 12px; color: var(--text3); display: flex; align-items: center; gap: 8px; }
+
+/* ── MAIN GRID ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+/* ── PLAYER CARD ── */
+.player-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.player-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; left: 0;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+}
+.card-c1::before { background: var(--c1-color); }
+.card-c2::before { background: var(--c2-color); }
+.card-us::before { background: linear-gradient(90deg, var(--us-color), var(--gold)); }
+.card-us { border-color: rgba(45,212,160,0.2); }
+
+.player-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.player-desc { font-size: 12px; color: var(--text2); margin-bottom: 16px; line-height: 1.5; font-weight: 300; }
+
+/* ── SLIDER ── */
+.slider-group { margin-bottom: 14px; }
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.slider-name { font-size: 12px; color: var(--text2); }
+.slider-value {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.slider-c1 { background: linear-gradient(90deg, var(--c1-color) var(--pct,50%), var(--bg4) var(--pct,50%)); }
+.slider-c2 { background: linear-gradient(90deg, var(--c2-color) var(--pct,50%), var(--bg4) var(--pct,50%)); }
+.slider-us { background: linear-gradient(90deg, var(--us-color) var(--pct,50%), var(--bg4) var(--pct,50%)); }
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.slider-c1::-webkit-slider-thumb { background: var(--c1-color); }
+.slider-c2::-webkit-slider-thumb { background: var(--c2-color); }
+.slider-us::-webkit-slider-thumb { background: var(--us-color); }
+
+/* ── SCORE DISPLAY ── */
+.score-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.score-block { text-align: center; }
+.score-mini-label { font-size: 10px; color: var(--text3); margin-bottom: 3px; letter-spacing: 0.3px; }
+.score-num-big {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+.score-num-sm {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text2);
+}
+.score-rank {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-top: 4px;
+  display: inline-block;
+}
+
+/* ── VERDICT STRIP ── */
+.verdict-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-bottom: 16px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.verdict-label { font-size: 12px; color: var(--text3); margin-bottom: 2px; }
+.verdict-val { font-family: var(--mono); font-size: 18px; font-weight: 500; }
+.verdict-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+.verdict-icon {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-family: var(--arabic);
+  transition: background 0.3s, color 0.3s;
+}
+.verdict-text { font-size: 14px; font-weight: 500; }
+.verdict-sub { font-size: 12px; color: var(--text2); margin-top: 2px; line-height: 1.5; }
+
+/* ── BOTTOM GRID ── */
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* ── PANEL ── */
+.panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  overflow: hidden;
+}
+.panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.panel-title::before {
+  content: '';
+  display: block;
+  width: 3px; height: 12px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+/* ── BAR CHART (custom) ── */
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.bar-name { font-size: 12px; color: var(--text2); width: 88px; flex-shrink: 0; text-align: right; }
+.bar-track {
+  flex: 1;
+  height: 20px;
+  background: var(--bg4);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-left: 6px;
+}
+.bar-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255,255,255,0.8);
+}
+
+/* ── BREAKDOWN TABLE ── */
+.breakdown-table { width: 100%; border-collapse: collapse; }
+.breakdown-table th {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: 0.5px;
+  text-align: right;
+  padding: 0 0 10px 8px;
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+}
+.breakdown-table td {
+  font-size: 13px;
+  padding: 8px 0 8px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.breakdown-table tr:last-child td { border-bottom: none; }
+.td-name { color: var(--text2); font-weight: 400; }
+.td-mono { font-family: var(--mono); font-weight: 500; }
+.td-bar-cell { width: 100px; }
+.mini-bar-wrap { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.mini-bar { height: 100%; border-radius: 2px; transition: width 0.5s; }
+
+/* ── MIN BID BOX ── */
+.min-bid-box {
+  background: var(--bg3);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+.min-bid-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.min-bid-label { font-size: 12px; color: var(--text2); }
+.min-bid-val { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--gold2); }
+.min-bid-sub { font-size: 11px; color: var(--text3); margin-top: 8px; line-height: 1.6; }
+
+/* ── SENSITIVITY GRID ── */
+.sens-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+.sens-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  transition: background 0.3s, color 0.3s;
+  cursor: default;
+  position: relative;
+}
+.sens-axis-label { font-size: 10px; color: var(--text3); text-align: center; margin-bottom: 4px; }
+.sens-row-header { font-size: 9px; color: var(--text3); display: flex; align-items: center; justify-content: flex-end; padding-left: 4px; }
+
+/* ── MINI CHART ── */
+.chart-container { position: relative; height: 180px; margin-top: 4px; }
+
+/* ── FOOTER ── */
+.footer {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.footer-note { font-size: 11px; color: var(--text3); }
+.footer-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 1px;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(45,212,160,0); }
+  50% { box-shadow: 0 0 0 6px rgba(45,212,160,0.15); }
+}
+.win-pulse { animation: pulse-green 2s infinite; }
+
+@keyframes fade-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+.fade-in { animation: fade-in 0.4s ease forwards; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .bottom-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="header-title">محاكي المنافسة — فرصة إشراق</div>
+      <div class="header-sub">تحليل تنافسي لأرض الدمام ٤٠٬٠٠٠ م² · معادلة التقييم: فني ٤٠٪ + مالي ٦٠٪</div>
+    </div>
+    <div class="header-badge">درجتك الفنية ثابتة · ٩٠٪</div>
+  </div>
+
+  <!-- PRESETS -->
+  <div class="presets">
+    <div class="preset-label">سيناريوهات جاهزة:</div>
+    <button class="preset-btn" onclick="loadPreset('light')">منافسون معتدلون</button>
+    <button class="preset-btn active" onclick="loadPreset('medium')">منافسون متوسطون</button>
+    <button class="preset-btn" onclick="loadPreset('strong')">منافسون شرسون</button>
+    <button class="preset-btn" onclick="loadPreset('extreme')">سيناريو أقصى</button>
+  </div>
+
+  <!-- PLAYER CARDS -->
+  <div class="main-grid">
+
+    <!-- COMPETITOR 1 -->
+    <div class="player-card card-c1">
+      <div class="player-label" style="color:var(--c1-color);">المنافس الأول</div>
+      <div class="player-desc">استراتيجية: إيجار مرتفع — نسبة منخفضة</div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-name">الإيجار المضمون / ريال</span>
+          <span class="slider-value" style="color:var(--c1-color);" id="c1r_v">4,000,000</span>
+        </div>
+        <input type="range" class="slider-c1" id="c1r" min="2500000" max="6000000" step="100000" value="4000000" oninput="syncSlider(this,'c1r_v',true);update()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-name">نسبة الإيرادات</span>
+          <span class="slider-value" style="color:var(--c1-color);" id="c1p_v">15%</span>
+        </div>
+        <input type="range" class="slider-c1" id="c1p" min="5" max="35" step="1" value="15" oninput="syncSlider(this,'c1p_v',false);update()">
+      </div>
+
+      <div class="score-display">
+        <div class="score-block">
+          <div class="score-mini-label">الدرجة المالية</div>
+          <div class="score-num-sm" id="c1_fin" style="color:var(--c1-color);">—</div>
+        </div>
+        <div class="score-block" style="text-align:center;">
+          <div class="score-mini-label">الدرجة الإجمالية</div>
+          <div class="score-num-big" style="color:var(--c1-color);" id="c1_tot">—</div>
+        </div>
+        <div class="score-block" style="text-align:left;">
+          <div class="score-mini-label">الترتيب</div>
+          <div id="c1_rank" class="score-rank" style="background:rgba(240,90,90,0.15);color:var(--c1-color);">#—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPETITOR 2 -->
+    <div class="player-card card-c2">
+      <div class="player-label" style="color:var(--c2-color);">المنافس الثاني</div>
+      <div class="player-desc">استراتيجية: نسبة مرتفعة — إيجار منخفض</div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-name">الإيجار المضمون / ريال</span>
+          <span class="slider-value" style="color:var(--c2-color);" id="c2r_v">2,500,000</span>
+        </div>
+        <input type="range" class="slider-c2" id="c2r" min="2500000" max="4500000" step="100000" value="2500000" oninput="syncSlider(this,'c2r_v',true);update()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-name">نسبة الإيرادات</span>
+          <span class="slider-value" style="color:var(--c2-color);" id="c2p_v">40%</span>
+        </div>
+        <input type="range" class="slider-c2" id="c2p" min="20" max="50" step="1" value="40" oninput="syncSlider(this,'c2p_v',false);update()">
+      </div>
+
+      <div class="score-display">
+        <div class="score-block">
+          <div class="score-mini-label">الدرجة المالية</div>
+          <div class="score-num-sm" id="c2_fin" style="color:var(--c2-color);">—</div>
+        </div>
+        <div class="score-block">
+          <div class="score-mini-label">الدرجة الإجمالية</div>
+          <div class="score-num-big" style="color:var(--c2-color);" id="c2_tot">—</div>
+        </div>
+        <div class="score-block" style="text-align:left;">
+          <div class="score-mini-label">الترتيب</div>
+          <div id="c2_rank" class="score-rank" style="background:rgba(91,158,249,0.15);color:var(--c2-color);">#—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUR BID -->
+    <div class="player-card card-us">
+      <div class="player-label" style="color:var(--us-color);">التحالف · أنت</div>
+      <div class="player-desc">استراتيجية متوسطة + ميزة فنية ٩٠٪</div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-name">الإيجار المضمون / ريال</span>
+          <span class="slider-value" style="color:var(--us-color);" id="our_v">2,900,000</span>
+        </div>
+        <input type="range" class="slider-us" id="our" min="2500000" max="4000000" step="50000" value="2900000" oninput="syncSlider(this,'our_v',true);update()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-name">نسبة الإيرادات</span>
+          <span class="slider-value" style="color:var(--us-color);" id="oup_v">30%</span>
+        </div>
+        <input type="range" class="slider-us" id="oup" min="10" max="45" step="1" value="30" oninput="syncSlider(this,'oup_v',false);update()">
+      </div>
+
+      <div class="score-display">
+        <div class="score-block">
+          <div class="score-mini-label">الدرجة المالية</div>
+          <div class="score-num-sm" id="our_fin" style="color:var(--us-color);">—</div>
+        </div>
+        <div class="score-block">
+          <div class="score-mini-label">الدرجة الإجمالية</div>
+          <div class="score-num-big" style="color:var(--us-color);" id="our_tot">—</div>
+        </div>
+        <div class="score-block" style="text-align:left;">
+          <div class="score-mini-label">الترتيب</div>
+          <div id="our_rank" class="score-rank" style="background:rgba(45,212,160,0.15);color:var(--us-color);">#—</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+
+  <!-- VERDICT STRIP -->
+  <div class="verdict-strip" id="verdict_strip">
+    <div class="verdict-main">
+      <div class="verdict-icon" id="verdict_icon">—</div>
+      <div>
+        <div class="verdict-text" id="verdict_text">جارٍ الحساب...</div>
+        <div class="verdict-sub" id="verdict_sub"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;">
+      <div>
+        <div class="verdict-label">الهامش عن أقرب منافس</div>
+        <div class="verdict-val" id="v_margin">—</div>
+      </div>
+      <div>
+        <div class="verdict-label">الدرجة المالية المطلوبة</div>
+        <div class="verdict-val" id="v_needed">—</div>
+      </div>
+      <div>
+        <div class="verdict-label">درجتك المالية الفعلية</div>
+        <div class="verdict-val" id="v_actual">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bottom-grid">
+
+    <!-- SCORE COMPARISON -->
+    <div class="panel">
+      <div class="panel-title">مقارنة الدرجات الإجمالية</div>
+      <div id="score_bars"></div>
+      <div style="margin-top:14px;">
+        <div class="panel-title" style="margin-bottom:10px;">تفصيل الدرجة المالية</div>
+        <table class="breakdown-table">
+          <thead>
+            <tr>
+              <th>المتقدم</th>
+              <th>درجة الإيجار / ٧٠</th>
+              <th>درجة النسبة / ٣٠</th>
+              <th>المالي / ١٠٠</th>
+            </tr>
+          </thead>
+          <tbody id="breakdown_body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+
+      <!-- MIN BID CALCULATOR -->
+      <div class="panel">
+        <div class="panel-title">أقل عرض ممكن للفوز</div>
+        <div id="min_bid_content"></div>
+      </div>
+
+      <!-- SENSITIVITY -->
+      <div class="panel">
+        <div class="panel-title">خريطة الفوز · إيجار × نسبة</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">أخضر = فوز ← أحمر = خسارة (بثبات المنافسين)</div>
+        <div id="sens_map"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-note">الحسابات تعتمد معادلة كراسة الشروط · التقييم المالي ٦٠٪ = إيجار ٧٠٪ + نسبة ٣٠٪ · درجتك الفنية ٩٠٪ ثابتة · المنافسون ٨٠٪</div>
+    <div class="footer-tag">ISHRAQA · COMPETITION SIM</div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+let scoreChart = null;
+
+function fmtM(v) {
+  if (v >= 1e6) return (v/1e6).toFixed(2) + 'M';
+  return v.toLocaleString('en');
+}
+function fmtPct(v) { return v.toFixed(0) + '%'; }
+function fmtScore(v) { return v.toFixed(1); }
+
+function syncSlider(el, valId, isMoney) {
+  const v = +el.value;
+  document.getElementById(valId).textContent = isMoney ? fmtM(v) : fmtPct(v);
+  // update gradient
+  const min = +el.min, max = +el.max;
+  const pct = ((v - min) / (max - min) * 100).toFixed(1);
+  el.style.setProperty('--pct', pct + '%');
+}
+
+function calcAll() {
+  const c1r = +document.getElementById('c1r').value;
+  const c1p = +document.getElementById('c1p').value;
+  const c2r = +document.getElementById('c2r').value;
+  const c2p = +document.getElementById('c2p').value;
+  const our = +document.getElementById('our').value;
+  const oup = +document.getElementById('oup').value;
+
+  const maxR = Math.max(c1r, c2r, our);
+  const maxP = Math.max(c1p, c2p, oup);
+
+  const c1f = (c1r/maxR)*70 + (c1p/maxP)*30;
+  const c2f = (c2r/maxR)*70 + (c2p/maxP)*30;
+  const usf = (our/maxR)*70 + (oup/maxP)*30;
+
+  const c1t = c1f*0.6 + 80*0.4;
+  const c2t = c2f*0.6 + 80*0.4;
+  const ust = usf*0.6 + 90*0.4;
+
+  const c1rScore = (c1r/maxR)*70;
+  const c1pScore = (c1p/maxP)*30;
+  const c2rScore = (c2r/maxR)*70;
+  const c2pScore = (c2p/maxP)*30;
+  const usrScore = (our/maxR)*70;
+  const uspScore = (oup/maxP)*30;
+
+  return { c1r,c1p,c2r,c2p,our,oup, maxR,maxP,
+    c1f,c2f,usf, c1t,c2t,ust,
+    c1rScore,c1pScore,c2rScore,c2pScore,usrScore,uspScore };
+}
+
+function update() {
+  const s = calcAll();
+
+  // player score display
+  document.getElementById('c1_fin').textContent = fmtScore(s.c1f);
+  document.getElementById('c2_fin').textContent = fmtScore(s.c2f);
+  document.getElementById('our_fin').textContent = fmtScore(s.usf);
+  document.getElementById('c1_tot').textContent = fmtScore(s.c1t);
+  document.getElementById('c2_tot').textContent = fmtScore(s.c2t);
+  document.getElementById('our_tot').textContent = fmtScore(s.ust);
+
+  // ranks
+  const ranked = [
+    {id:'us',score:s.ust}, {id:'c1',score:s.c1t}, {id:'c2',score:s.c2t}
+  ].sort((a,b)=>b.score-a.score);
+  ranked.forEach((p,i) => {
+    const el = document.getElementById((p.id==='us'?'our':p.id)+'_rank');
+    el.textContent = '#' + (i+1);
+  });
+
+  // verdict
+  const maxComp = Math.max(s.c1t, s.c2t);
+  const margin = s.ust - maxComp;
+  const needed = (maxComp - 36) / 0.6;
+  const weWin = s.ust > maxComp;
+
+  const vIcon = document.getElementById('verdict_icon');
+  const vText = document.getElementById('verdict_text');
+  const vSub = document.getElementById('verdict_sub');
+  const vStrip = document.getElementById('verdict_strip');
+
+  if (weWin) {
+    vIcon.textContent = '✓';
+    vIcon.style.background = 'rgba(45,212,160,0.15)';
+    vIcon.style.color = 'var(--green)';
+    vText.textContent = 'التحالف يفوز بالمنافسة';
+    vText.style.color = 'var(--green)';
+    vSub.textContent = `تتقدم على المنافس الأقوى بـ ${Math.abs(margin).toFixed(2)} نقطة · درجتك ${fmtScore(s.ust)} مقابل ${fmtScore(maxComp)}`;
+    vStrip.style.borderColor = 'rgba(45,212,160,0.25)';
+  } else {
+    vIcon.textContent = '✗';
+    vIcon.style.background = 'rgba(240,90,90,0.15)';
+    vIcon.style.color = 'var(--red)';
+    vText.textContent = 'التحالف يخسر المنافسة';
+    vText.style.color = 'var(--red)';
+    vSub.textContent = `تتأخر بـ ${Math.abs(margin).toFixed(2)} نقطة · تحتاج درجة مالية ${needed.toFixed(1)} وأنت قدّمت ${fmtScore(s.usf)} — ارفع الإيجار أو النسبة`;
+    vStrip.style.borderColor = 'rgba(240,90,90,0.2)';
+  }
+
+  document.getElementById('v_margin').textContent = (margin >= 0 ? '+' : '') + fmtScore(margin);
+  document.getElementById('v_margin').style.color = weWin ? 'var(--green)' : 'var(--red)';
+  document.getElementById('v_needed').textContent = fmtScore(Math.max(0, needed));
+  document.getElementById('v_actual').textContent = fmtScore(s.usf);
+  document.getElementById('v_actual').style.color = s.usf >= needed ? 'var(--green)' : 'var(--red)';
+
+  // score bars
+  const players = [
+    {name:'التحالف ★', score:s.ust, color:'var(--us-color)', fin:s.usf},
+    {name:'المنافس الأول', score:s.c1t, color:'var(--c1-color)', fin:s.c1f},
+    {name:'المنافس الثاني', score:s.c2t, color:'var(--c2-color)', fin:s.c2f}
+  ].sort((a,b)=>b.score-a.score);
+
+  document.getElementById('score_bars').innerHTML = players.map(p => `
+    <div class="bar-row">
+      <div class="bar-name">${p.name}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${p.score.toFixed(1)}%;background:${p.color}20;border:1px solid ${p.color}40;">
+        </div>
+        <div class="bar-num" style="color:${p.color};">${fmtScore(p.score)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // breakdown table
+  const rows = [
+    {name:'التحالف', rS:s.usrScore, pS:s.uspScore, fin:s.usf, color:'var(--us-color)'},
+    {name:'المنافس الأول', rS:s.c1rScore, pS:s.c1pScore, fin:s.c1f, color:'var(--c1-color)'},
+    {name:'المنافس الثاني', rS:s.c2rScore, pS:s.c2pScore, fin:s.c2f, color:'var(--c2-color)'}
+  ];
+  document.getElementById('breakdown_body').innerHTML = rows.map(r => `
+    <tr>
+      <td class="td-name" style="color:${r.color};">${r.name}</td>
+      <td>
+        <div style="font-family:var(--mono);font-size:12px;font-weight:500;">${r.rS.toFixed(1)}</div>
+        <div class="mini-bar-wrap"><div class="mini-bar" style="width:${(r.rS/70*100).toFixed(0)}%;background:${r.color};"></div></div>
+      </td>
+      <td>
+        <div style="font-family:var(--mono);font-size:12px;font-weight:500;">${r.pS.toFixed(1)}</div>
+        <div class="mini-bar-wrap"><div class="mini-bar" style="width:${(r.pS/30*100).toFixed(0)}%;background:${r.color};"></div></div>
+      </td>
+      <td class="td-mono" style="color:${r.color};font-size:14px;">${r.fin.toFixed(1)}</td>
+    </tr>
+  `).join('');
+
+  // min bid calculator
+  const target = maxComp;
+  const minFinNeeded = (target - 36) / 0.6;
+
+  // Find min rent at different % levels
+  const pctOptions = [25, 30, 35, 40];
+  const minBidRows = pctOptions.map(pct => {
+    const maxPforCalc = Math.max(s.c1p, s.c2p, pct);
+    const pScore = (pct/maxPforCalc)*30;
+    const rScoreNeeded = minFinNeeded - pScore;
+    const minRent = rScoreNeeded > 0 ? (rScoreNeeded / 70) * s.maxR : 2500000;
+    const feasible = minRent <= 3000000 && minRent >= 2500000;
+    return {pct, minRent, feasible};
+  });
+
+  document.getElementById('min_bid_content').innerHTML = `
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">
+      للفوز بدرجة ${fmtScore(target)} (أعلى منافس) تحتاج درجة مالية ≥ <span style="color:var(--gold2);font-family:var(--mono);">${fmtScore(minFinNeeded)}</span>
+    </div>
+    ${minBidRows.map(r => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);">
+        <div style="font-size:12px;color:var(--text2);">عند نسبة <span style="font-family:var(--mono);color:var(--text);">${r.pct}%</span></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="font-family:var(--mono);font-size:13px;font-weight:500;color:${r.feasible?'var(--green)':'var(--red)'};">${r.minRent > 6000000 ? 'غير ممكن' : fmtM(r.minRent)}</div>
+          ${r.feasible ? '<span style="font-size:10px;background:rgba(45,212,160,0.1);color:var(--green);padding:2px 6px;border-radius:4px;">في النطاق</span>' : (r.minRent > 3000000 ? '<span style="font-size:10px;background:rgba(240,90,90,0.1);color:var(--red);padding:2px 6px;border-radius:4px;">أعلى من ٣M</span>' : '<span style="font-size:10px;color:var(--text3);">—</span>')}
+        </div>
+      </div>
+    `).join('')}
+    <div style="margin-top:10px;font-size:11px;color:var(--text3);line-height:1.6;">
+      أقل حد للإيجار المقبول ٢٫٥M · الهدف: إيجار ≤ ٣M
+    </div>
+  `;
+
+  // sensitivity map
+  buildSensMap(s);
+}
+
+function buildSensMap(s) {
+  const rents = [2500000, 2700000, 2900000, 3100000, 3300000];
+  const pcts  = [20, 25, 30, 35, 40];
+  const maxComp = Math.max(s.c1t, s.c2t);
+
+  let html = `
+    <div style="display:grid;grid-template-columns:60px repeat(${pcts.length},1fr);gap:3px;font-size:10px;">
+      <div style="color:var(--text3);display:flex;align-items:flex-end;padding-bottom:2px;font-size:9px;">↑ إيجار<br>نسبة →</div>
+      ${pcts.map(p=>`<div style="text-align:center;color:var(--text3);padding-bottom:4px;">${p}%</div>`).join('')}
+      ${rents.slice().reverse().map(rent => `
+        <div style="color:var(--text3);display:flex;align-items:center;justify-content:flex-end;padding-left:4px;font-size:9px;">${fmtM(rent)}</div>
+        ${pcts.map(pct => {
+          const maxR2 = Math.max(s.c1r, s.c2r, rent);
+          const maxP2 = Math.max(s.c1p, s.c2p, pct);
+          const fin = (rent/maxR2)*70 + (pct/maxP2)*30;
+          const tot = fin*0.6 + 90*0.4;
+          const isOurs = Math.abs(rent - s.our) < 150001 && Math.abs(pct - s.oup) < 3;
+          const win = tot > maxComp;
+          const margin = tot - maxComp;
+          const intensity = Math.min(1, Math.abs(margin) / 5);
+          const bg = win
+            ? `rgba(45,212,160,${0.08 + intensity*0.25})`
+            : `rgba(240,90,90,${0.08 + intensity*0.2})`;
+          const col = win ? 'var(--green)' : 'var(--red)';
+          return `<div style="
+            background:${bg};
+            border-radius:4px;
+            display:flex;align-items:center;justify-content:center;
+            height:28px;
+            font-family:var(--mono);font-size:9px;font-weight:500;
+            color:${col};
+            border:${isOurs?'2px solid var(--gold)':'1px solid transparent'};
+            transition:all 0.3s;
+          " title="${fmtM(rent)} + ${pct}% → ${tot.toFixed(1)}">${tot.toFixed(1)}</div>`;
+        }).join('')}
+      `).join('')}
+    </div>`;
+
+  document.getElementById('sens_map').innerHTML = html;
+}
+
+// Init sliders
+['c1r','c1p','c2r','c2p','our','oup'].forEach(id => {
+  const el = document.getElementById(id);
+  const isM = !id.endsWith('p');
+  syncSlider(el, id+'_v', isM);
+});
+
+function loadPreset(name) {
+  const presets = {
+    light:  {c1r:3500000,c1p:20,c2r:2500000,c2p:35},
+    medium: {c1r:4000000,c1p:15,c2r:2500000,c2p:40},
+    strong: {c1r:4500000,c1p:12,c2r:2600000,c2p:45},
+    extreme:{c1r:5000000,c1p:8, c2r:2500000,c2p:48}
+  };
+  const p = presets[name];
+  if (!p) return;
+  ['c1r','c1p','c2r','c2p'].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = p[id];
+    syncSlider(el, id+'_v', !id.endsWith('p'));
+  });
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  update();
+}
+
+update();
+</script>
+</body>
+</html>
